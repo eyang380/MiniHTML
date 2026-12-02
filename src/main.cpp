@@ -53,7 +53,7 @@ void printDom(const minihtml::Node* node, int depth = 0) {
     } else if (node->type == minihtml::NodeType::Text) {
         std::cout << indent << "Text: \"" << escapeWhitespace(node->value) << "\"\n";
     } else if (node->type == minihtml::NodeType::Comment) {
-        std::cout << indent << "Comment: <!--" << node->value << "-->\n";
+        std::cout << indent << "Comment: \"" << node->value << "\"\n";
     }
 
     for (const auto& child : node->children) {

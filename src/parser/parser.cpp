@@ -102,8 +102,8 @@ std::unique_ptr<Node> Parser::parse(const std::vector<Token>& tokens) {
                 }
                 break;
             }
-            // Implement Later?
             case TokenType::Doctype:
+                // DocType handling is not yet implemented
                 break;
         }
     }
