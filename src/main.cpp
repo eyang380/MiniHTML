@@ -44,8 +44,13 @@ std::string escapeWhitespace(const std::string& text) {
 
 void printDom(const minihtml::Node* node, int depth = 0) {
     std::string indent(depth * 2, ' ');
-
-    if (node->type == minihtml::NodeType::Element) {
+        if (node->type == minihtml::NodeType::Document) {
+        std::cout << indent << "Document\n";
+    }
+    else if (node->type == minihtml::NodeType::Doctype) {
+        std::cout << indent << "Doctype: "
+                << node->value << "\n";
+    } else if (node->type == minihtml::NodeType::Element) {
         std::cout << indent << "Element: <" << node->tagName << ">\n";
         for (const auto& attr : node->attributes) {
             std::cout << indent << "  Attr: " << attr.first << " = \"" << attr.second << "\"\n";
@@ -56,6 +61,18 @@ void printDom(const minihtml::Node* node, int depth = 0) {
         std::cout << indent << "Comment: \"" << node->value << "\"\n";
     }
 
+    if (node->parent) {
+        std::cout << indent << "Parent: ";
+
+        if (node->parent->type == NodeType::Element)
+            std::cout << node->parent->tagName;
+
+        else if (node->parent->type == NodeType::Document)
+            std::cout << "Document";
+
+        std::cout << "\n";
+    }
+
     for (const auto& child : node->children) {
         printDom(child.get(), depth + 1);
     }
@@ -63,6 +80,23 @@ void printDom(const minihtml::Node* node, int depth = 0) {
 
 int main() {
     std::string teststring = R"(
+
+<div>
+<p>
+    <b>Hello
+</div>
+
+<div>
+    Hello
+</unknown>
+</div>
+
+<ul>
+    <li>One</li>
+    <li>Two</li>
+    <li>Three</li>
+</ul>
+
 <!DOCTYPE html>
 <!-- Page comment -->
 

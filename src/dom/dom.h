@@ -9,6 +9,7 @@ namespace minihtml {
 
 enum class NodeType {
     Document,
+    Doctype,
     Element,
     Text,
     Comment

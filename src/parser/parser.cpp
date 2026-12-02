@@ -26,7 +26,7 @@ bool isVoid (const std::string& tagName) {
     static const std::vector<std::string> voidElements = {
         "area", "base", "br", "col", "embed",
         "hr", "img", "input", "link", "meta",
-        "source", "track", "wbr"
+        "source", "track", "wbr", "param"
     };
 
     for (const auto& tag : voidElements) {
@@ -72,13 +72,19 @@ std::unique_ptr<Node> Parser::parse(const std::vector<Token>& tokens) {
         Node* currentParent = stack.back();
 
         switch(token.type){
-            case TokenType::StartTag:
-            case TokenType::SelfClosingTag: {
+           case TokenType::StartTag: {
                 auto newNode = createNode(NodeType::Element, token, currentParent);
 
                 Node* rawPtr = newNode.get();
                 currentParent->children.push_back(std::move(newNode));
+
                 if (!isVoid(token.tagName)) stack.push_back(rawPtr);
+
+                break;
+            }
+            case TokenType::SelfClosingTag: {
+                auto newNode = createNode(NodeType::Element, token, currentParent);
+                currentParent->children.push_back(std::move(newNode));
                 break;
             }
             case TokenType::Text: {
@@ -102,9 +108,11 @@ std::unique_ptr<Node> Parser::parse(const std::vector<Token>& tokens) {
                 }
                 break;
             }
-            case TokenType::Doctype:
-                // DocType handling is not yet implemented
+            case TokenType::Doctype: {
+                auto newNode = createNode(NodeType::Doctype, token, root.get());
+                root->children.push_back(std::move(newNode));
                 break;
+            }
         }
     }
 
